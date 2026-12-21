@@ -136,6 +136,16 @@ test("advert keeps its static tool set and GET-style proxying", async () => {
   await client.close();
 });
 
+test("engine is forwarded on market_share only when given", async () => {
+  // Django answers for Google when no engine is sent, so leaving it out must not
+  // add an empty one to the query string.
+  const client = await connect("/advert");
+  await client.callTool({ name: "market_share", arguments: { location_id: 2, engine: "bing" } });
+  const call = djangoCalls.find((c) => c.url.startsWith("/api/mcp/advert/market-share/?location_id=2"))!;
+  assert.equal(call.url, "/api/mcp/advert/market-share/?location_id=2&engine=bing");
+  await client.close();
+});
+
 test("blackhat_screenshots forwards only the params it was given", async () => {
   // The URL path must match Django's URL name (blackhat-screenshots): MCP
   // telemetry records the tool under that name.

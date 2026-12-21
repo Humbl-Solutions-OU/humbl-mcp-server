@@ -24,13 +24,13 @@ One server, four modules. Connect to all of them or pick a subset.
 
 | Tool | What It Does |
 |---|---|
-| **market_share** | Top 50 domains by ad exposure for a location |
-| **competitors** | Who's advertising for a keyword, where, and on which device |
+| **market_share** | Top 50 domains by ad exposure for a location, per ad engine (Google by default, or Bing or Meta) |
+| **competitors** | Who's advertising for a keyword, where, and on which device (Google by default, or Bing or Meta) |
 | **domain_data** | Full ad exposure history for a specific domain |
 | **ppc_overview** | Recently detected PPC sites for a location |
 | **blackhat_screenshots** | Screenshot links of one PPC site from the last 30 days, uncloaked and public page |
 | **brand_lookup** | Has a specific brand appeared in ads in the last 24 hours? |
-| **general_search** | Search the ad database by domain or keyword (last 14 days) |
+| **general_search** | Search the ad database by domain or keyword (last 14 days), optionally for one ad engine |
 | **live_search** | Real-time ad results, pulled fresh from the web |
 
 ### Toplists

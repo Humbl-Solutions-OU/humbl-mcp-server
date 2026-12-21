@@ -49,7 +49,7 @@ export class HumblAdvertClient {
     try {
       switch (toolName) {
         case "market_share":
-          return this.get("/market-share/", { location_id: input.location_id });
+          return this.get("/market-share/", { location_id: input.location_id, engine: input.engine });
 
         case "competitors":
           return this.get("/competitors/", {
@@ -58,6 +58,7 @@ export class HumblAdvertClient {
             device: input.device,
             date_from: input.date_from,
             date_to: input.date_to,
+            engine: input.engine,
           });
 
         case "domain_data":
@@ -81,7 +82,12 @@ export class HumblAdvertClient {
           return this.get("/brand-lookup/", { brand_name: input.brand_name, country: input.country });
 
         case "general_search":
-          return this.get("/general-search/", { query: input.query, date: input.date, page: input.page ?? 1 });
+          return this.get("/general-search/", {
+            query: input.query,
+            date: input.date,
+            engine: input.engine,
+            page: input.page ?? 1,
+          });
 
         case "live_search":
           return this.get("/live-search/", {
@@ -100,6 +106,12 @@ export class HumblAdvertClient {
   }
 }
 
+// Ad exposure only compares within one engine: Google is fetched six times a day,
+// Bing and Meta once. So market_share and competitors answer for one engine, Google
+// unless another is named, while general_search returns rows, each tagged with
+// its engine, and filters only when asked.
+const ENGINES = ["google", "bing", "meta"];
+
 export const ADVERT_TOOLS = [
   {
     name: "market_share",
@@ -112,6 +124,11 @@ export const ADVERT_TOOLS = [
           type: "number",
           description: "The location ID (e.g., 20 for Amsterdam, Netherlands)",
         },
+        engine: {
+          type: "string",
+          enum: ENGINES,
+          description: "Ad engine whose market share to return (default: google). Each engine's shares add up to 100% on their own.",
+        },
       },
       required: ["location_id"],
     },
@@ -119,7 +136,7 @@ export const ADVERT_TOOLS = [
   {
     name: "competitors",
     description:
-      "Find top advertising competitors for a keyword in a specific location and device over a date range. Returns domains ranked by ad exposure.",
+      "Find top advertising competitors for a keyword in a specific location and device over a date range. Returns domains ranked by ad exposure within one engine (Google unless another is given).",
     inputSchema: {
       type: "object",
       properties: {
@@ -128,6 +145,11 @@ export const ADVERT_TOOLS = [
         device: { type: "string", enum: ["mobile", "desktop"] },
         date_from: { type: "string", description: "Start date: YYYY-MM-DD HH:MM (UTC)" },
         date_to: { type: "string", description: "End date: YYYY-MM-DD HH:MM (UTC)" },
+        engine: {
+          type: "string",
+          enum: ENGINES,
+          description: "Ad engine to rank competitors on (default: google)",
+        },
       },
       required: ["keyword", "location", "device", "date_from", "date_to"],
     },
@@ -199,6 +221,11 @@ export const ADVERT_TOOLS = [
       properties: {
         query: { type: "string", description: "Domain or keyword text" },
         date: { type: "string", description: "Optional: filter to a specific day (YYYY-MM-DD)" },
+        engine: {
+          type: "string",
+          enum: ENGINES,
+          description: "Optional: only this ad engine's results. Without it every engine is returned, each row with its engine.",
+        },
         page: { type: "number", description: "Page number (1–20, default: 1)" },
       },
       required: ["query"],
