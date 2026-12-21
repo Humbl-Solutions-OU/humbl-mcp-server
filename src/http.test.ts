@@ -141,8 +141,10 @@ test("engine is forwarded on market_share only when given", async () => {
   // add an empty one to the query string.
   const client = await connect("/advert");
   await client.callTool({ name: "market_share", arguments: { location_id: 2, engine: "bing" } });
-  const call = djangoCalls.find((c) => c.url.startsWith("/api/mcp/advert/market-share/?location_id=2"))!;
-  assert.equal(call.url, "/api/mcp/advert/market-share/?location_id=2&engine=bing");
+  await client.callTool({ name: "market_share", arguments: { location_id: 3 } });
+  const url = (id: number) => djangoCalls.find((c) => c.url.startsWith(`/api/mcp/advert/market-share/?location_id=${id}`))!.url;
+  assert.equal(url(2), "/api/mcp/advert/market-share/?location_id=2&engine=bing");
+  assert.equal(url(3), "/api/mcp/advert/market-share/?location_id=3");
   await client.close();
 });
 
