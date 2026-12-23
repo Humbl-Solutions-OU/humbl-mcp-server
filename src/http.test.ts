@@ -128,7 +128,7 @@ test("Django failure comes back as an MCP tool error, not a transport error", as
 test("advert keeps its static tool set and GET-style proxying", async () => {
   const client = await connect("/advert");
   const { tools } = await client.listTools();
-  assert.equal(tools.length, 8);
+  assert.equal(tools.length, 9);
   const result = await client.callTool({ name: "market_share", arguments: { location_id: 1 } });
   assert.match((result.content as { text: string }[])[0].text, /x\.com/);
   const call = djangoCalls.find((c) => c.url.startsWith("/api/mcp/advert/market-share/"))!;
@@ -155,6 +155,14 @@ test("blackhat_screenshots forwards only the params it was given", async () => {
   await client.callTool({ name: "blackhat_screenshots", arguments: { site_id: 7, limit: 3 } });
   const call = djangoCalls.find((c) => c.url.startsWith("/api/mcp/advert/blackhat-screenshots/"))!;
   assert.equal(call.url, "/api/mcp/advert/blackhat-screenshots/?site_id=7&limit=3");
+  await client.close();
+});
+
+test("affiliate_links forwards only the params it was given", async () => {
+  const client = await connect("/advert");
+  await client.callTool({ name: "affiliate_links", arguments: { site_id: 7, cached_only: true } });
+  const call = djangoCalls.find((c) => c.url.startsWith("/api/mcp/advert/affiliate-links/"))!;
+  assert.equal(call.url, "/api/mcp/advert/affiliate-links/?site_id=7&cached_only=true");
   await client.close();
 });
 
