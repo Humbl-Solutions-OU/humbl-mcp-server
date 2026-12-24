@@ -15,6 +15,11 @@ const NO_ADS = "k-no-ads";
 const OLD_DJANGO = "k-old-django";
 const NO_GAMES = "k-no-games";
 const NO_PLAN = "k-no-plan";
+const AFFILIATE_LINKS = {
+  site_id: 7, run_id: 42, status: "ok", count: 1, cached: true,
+  captured_at: "2026-12-20T08:00:00Z", extracted_at: "2026-12-23T09:00:00Z",
+  results: [{ position: 1, tracking_link: "https://operator.test/?btag=1" }],
+};
 let django: http.Server;
 let mcp: http.Server;
 let mcpUrl: string;
@@ -74,6 +79,7 @@ before(async () => {
     if (url === "/api/mcp/toplists/tools/boom/") return json(500, { detail: "kaboom" });
     if (url.startsWith("/api/mcp/advert/market-share/")) return json(200, [{ domain: "x.com", percentage: 1 }]);
     if (url.startsWith("/api/mcp/advert/blackhat-screenshots/")) return json(200, { site_id: 7, results: [] });
+    if (url.startsWith("/api/mcp/advert/affiliate-links/")) return json(200, AFFILIATE_LINKS);
     return json(404, { detail: "nope" });
   });
   await new Promise<void>((r) => django.listen(0, "127.0.0.1", r));
@@ -158,11 +164,26 @@ test("blackhat_screenshots forwards only the params it was given", async () => {
   await client.close();
 });
 
-test("affiliate_links forwards only the params it was given", async () => {
+test("affiliate_links forwards only the params it was given and returns Django's payload", async () => {
   const client = await connect("/advert");
-  await client.callTool({ name: "affiliate_links", arguments: { site_id: 7, cached_only: true } });
-  const call = djangoCalls.find((c) => c.url.startsWith("/api/mcp/advert/affiliate-links/"))!;
-  assert.equal(call.url, "/api/mcp/advert/affiliate-links/?site_id=7&cached_only=true");
+  const result = await client.callTool({ name: "affiliate_links", arguments: { site_id: 7 } });
+  await client.callTool({ name: "affiliate_links", arguments: { site_id: 7, run_id: 42, cached_only: true } });
+  assert.ok(!result.isError);
+  assert.deepEqual(JSON.parse((result.content as { text: string }[])[0].text), AFFILIATE_LINKS);
+  const urls = djangoCalls.map((c) => c.url).filter((u) => u.startsWith("/api/mcp/advert/affiliate-links/"));
+  assert.deepEqual(urls, [
+    "/api/mcp/advert/affiliate-links/?site_id=7",
+    "/api/mcp/advert/affiliate-links/?site_id=7&run_id=42&cached_only=true",
+  ]);
+  await client.close();
+});
+
+test("affiliate_links offers no refresh", async () => {
+  // Saved links are shared by all clients, so Django ignores refresh for MCP.
+  const client = await connect("/advert");
+  const { tools } = await client.listTools();
+  const tool = tools.find((t) => t.name === "affiliate_links")!;
+  assert.deepEqual(Object.keys(tool.inputSchema.properties!), ["site_id", "run_id", "cached_only"]);
   await client.close();
 });
 
