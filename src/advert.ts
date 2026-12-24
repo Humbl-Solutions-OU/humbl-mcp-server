@@ -1,5 +1,5 @@
 // The advert module's MCP tools. These predate the generic /api/mcp/<module>/tools/
-// endpoints: Django exposes eight hand-written GET views under /api/mcp/advert/,
+// endpoints: Django exposes nine hand-written GET views under /api/mcp/advert/,
 // so the tool schemas live here and each tool maps to one view. New modules do
 // not follow this pattern; see modules.ts.
 //
@@ -76,6 +76,13 @@ export class HumblAdvertClient {
             date_from: input.date_from,
             date_to: input.date_to,
             limit: input.limit,
+          });
+
+        case "affiliate_links":
+          return this.get("/affiliate-links/", {
+            site_id: input.site_id,
+            run_id: input.run_id,
+            cached_only: input.cached_only,
           });
 
         case "brand_lookup":
@@ -195,6 +202,20 @@ export const ADVERT_TOOLS = [
         date_from: { type: "string", description: "Optional first day, YYYY-MM-DD (UTC), within the last 30 days" },
         date_to: { type: "string", description: "Optional last day, YYYY-MM-DD (UTC), inclusive" },
         limit: { type: "number", description: "How many runs to return, 1-50 (default: 10)" },
+      },
+      required: ["site_id"],
+    },
+  },
+  {
+    name: "affiliate_links",
+    description:
+      "Get the affiliate links on one blackhat PPC site's uncloaked page. Saved links return at once; otherwise this starts an extraction that takes 1-2 minutes and returns status 'in_progress'. Then call again after about a minute with cached_only=true and the returned run_id. If you can't wait, tell the user the extraction has started and check again when they ask. 'not_cached' means no links are saved, NOT that the site has none: the 'note' says whether the last extraction found no links, failed or never ran, and whether to retry. 'partial' means the extraction ran out of time and links may be missing. captured_at is when the page was screenshotted; extracted_at is when the links were read, which can be days later. New extractions are limited to 2 per minute and 50 per day. Take site_id from the 'id' field of ppc_overview results.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        site_id: { type: "number", description: "Blackhat PPC site ID (the 'id' in ppc_overview results)" },
+        run_id: { type: "number", description: "Optional run ID from blackhat_screenshots (default: the newest run)" },
+        cached_only: { type: "boolean", description: "Only check for links, never start an extraction" },
       },
       required: ["site_id"],
     },

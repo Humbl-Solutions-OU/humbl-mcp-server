@@ -29,6 +29,7 @@ One server, four modules. Connect to all of them or pick a subset.
 | **domain_data** | Full ad exposure history for a specific domain |
 | **ppc_overview** | Recently detected PPC sites for a location |
 | **blackhat_screenshots** | Screenshot links of one PPC site from the last 30 days, uncloaked and public page |
+| **affiliate_links** | Affiliate links on one PPC site's uncloaked page (the first request can take 1-2 minutes) |
 | **brand_lookup** | Has a specific brand appeared in ads in the last 24 hours? |
 | **general_search** | Search the ad database by domain or keyword (last 14 days), optionally for one ad engine |
 | **live_search** | Real-time ad results, pulled fresh from the web |

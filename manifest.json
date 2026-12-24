@@ -76,6 +76,10 @@
       "description": "Screenshot links of a PPC site from the last 30 days"
     },
     {
+      "name": "affiliate_links",
+      "description": "Affiliate links on a PPC site's uncloaked page"
+    },
+    {
       "name": "brand_lookup",
       "description": "Recent brand appearances in ad listings"
     },
